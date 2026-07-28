@@ -7,6 +7,7 @@ import {
 import Banner from "../components/Banner";
 
 const empty = { nombre: "", apellido: "", email: "", telefono: "" };
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export default function Clientes() {
   const [clientes, setClientes] = useState([]);
@@ -15,11 +16,14 @@ export default function Clientes() {
   const [ok, setOk] = useState("");
   const [historial, setHistorial] = useState(null);
   const [historialCliente, setHistorialCliente] = useState(null);
+  const [loading, setLoading] = useState(true);
 
   function cargar() {
+    setLoading(true);
     listarClientes()
       .then(setClientes)
-      .catch((err) => setError(err.message));
+      .catch((err) => setError(err.message))
+      .finally(() => setLoading(false));
   }
 
   useEffect(cargar, []);
@@ -28,6 +32,10 @@ export default function Clientes() {
     e.preventDefault();
     setError("");
     setOk("");
+    if (!EMAIL_RE.test(form.email)) {
+      setError("Ingresa un email válido.");
+      return;
+    }
     try {
       await crearCliente(form);
       setForm(empty);
@@ -101,6 +109,7 @@ export default function Clientes() {
 
         <div>
           <h2>Listado</h2>
+          {loading && <p className="hint">Cargando clientes...</p>}
           <table>
             <thead>
               <tr>

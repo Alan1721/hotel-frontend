@@ -35,6 +35,10 @@ export default function Reservas() {
     e.preventDefault();
     setError("");
     setOk("");
+    if (fechaInicio && fechaFin && fechaFin <= fechaInicio) {
+      setError("La fecha fin debe ser posterior a la fecha inicio.");
+      return;
+    }
     try {
       const reserva = await crearReserva({
         cliente_id: Number(clienteId),
